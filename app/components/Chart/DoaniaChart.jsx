@@ -1,16 +1,17 @@
 "use client";
 
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import useSound from 'use-sound';
 
 import dynamic from "next/dynamic";
+import useChartHeight from "@/app/components/Chart/useChartHeight";
 import {convertToGMTPlus6, convertToGMTPlus6And24Hours, getCurrentTimeIn24HoursFormat} from "@/utils/convertToUtc";
 const Plot = dynamic(() => import("react-plotly.js"), { ssr: false, })
 
 import { DateTime } from 'luxon'
 
 const DoaniaChart = ({chart_data, title, hfl, danger, warning, paperColor}) => {
-    const [chartHeight, setChartHeight] = useState(270); // Default chart height
+    const chartHeight = useChartHeight();
 
     // Convert datetime values in the data array to GMT+6
     const data = chart_data
@@ -22,28 +23,6 @@ const DoaniaChart = ({chart_data, title, hfl, danger, warning, paperColor}) => {
             };
         });
 
-    // Function to update the chart height based on screen size
-    const updateChartHeight = () => {
-        const screenWidth = window.innerWidth;
-        const screenHeight = window.innerHeight;
-        const desiredHeight = screenWidth >= 1024
-            ? (screenHeight - 148) / 2
-            : Math.round(screenHeight * 0.4);
-        setChartHeight(desiredHeight);
-    };
-
-    useEffect(() => {
-        // Set the initial chart height and add a resize event listener
-        updateChartHeight();
-        window.addEventListener('resize', updateChartHeight);
-
-        // Clean up the event listener when the component unmounts
-        return () => {
-            window.removeEventListener('resize', updateChartHeight);
-        };
-    }, []);
-
-
     // Check if chart_data is empty
     if (!chart_data || chart_data.length === 0) {
         return (
@@ -52,7 +31,6 @@ const DoaniaChart = ({chart_data, title, hfl, danger, warning, paperColor}) => {
             </div>
         );
     }
-
 
     const charData = [
         {
@@ -100,6 +78,8 @@ const DoaniaChart = ({chart_data, title, hfl, danger, warning, paperColor}) => {
 
     const layout = {
         title: title,
+        autosize: true,
+        height: chartHeight,
         xaxis: {
             tickmode: 'linear',
             tickformat: '%d %b %Y',
@@ -134,9 +114,8 @@ const DoaniaChart = ({chart_data, title, hfl, danger, warning, paperColor}) => {
             <Plot
                 data={charData}
                 layout={layout}
-                style={{
-                    height: chartHeight + 'px'
-                }}
+                style={{width: '100%', height: chartHeight + 'px'}}
+                useResizeHandler
                 config={config}
             />
         </div>

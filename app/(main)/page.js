@@ -16,9 +16,19 @@ const CWC_URL = 'https://cwcdata.ffwc.gov.bd/cwcdata/st_data.php?st_id=';
 
 // Keep only water-level (HHS) readings, sorted by time ascending.
 const toHhsSeries = (data) =>
-    data
+    (Array.isArray(data) ? data : [])
         .filter((entry) => entry?.id?.datatypeCode === 'HHS' && entry?.dataValue != null)
         .sort((a, b) => a.id.dataTime.localeCompare(b.id.dataTime));
+
+// FFWC BD station series ({data: [{datetime, value}]}): values arrive as strings.
+const toFfwcBdSeries = (json) => {
+    const data = Array.isArray(json?.data) ? json.data : [];
+    if (data.length === 0 && json?.error) throw new Error(json.error);
+    return data
+        .map((entry) => ({...entry, value: Number(entry.value)}))
+        .filter((entry) => Number.isFinite(entry.value))
+        .sort((a, b) => a.datetime.localeCompare(b.datetime));
+};
 
 // Each station is fetched independently so one failing/slow station
 // never blocks the others from rendering.
@@ -26,10 +36,10 @@ const STATIONS = {
     mikliGong: {url: `${CWC_URL}023-LBDJPG`, auth: false, transform: toHhsSeries},
     domohoni: {url: `${CWC_URL}022-LBDJPG`, auth: false, transform: toHhsSeries},
     doania: {url: '/api/doani', auth: true},
-    dalia: {url: '/api/dalia', auth: true},
+    dalia: {url: '/api/ffwc-bd-station/80', auth: false, unwrap: false, transform: toFfwcBdSeries},
 };
 
-async function fetchStation({url, auth, transform}) {
+async function fetchStation({url, auth, unwrap = auth, transform}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
@@ -46,9 +56,9 @@ async function fetchStation({url, auth, transform}) {
         if (!response.ok) throw new Error(`Server responded with ${response.status}`);
 
         const json = await response.json();
-        const data = auth ? json?.data : json;
-        if (!Array.isArray(data)) return [];
-        return transform ? transform(data) : data;
+        const data = unwrap ? json?.data : json;
+        if (transform) return transform(data);
+        return Array.isArray(data) ? data : [];
     } catch (error) {
         if (error.name === 'AbortError') throw new Error('Request timed out');
         throw error;
