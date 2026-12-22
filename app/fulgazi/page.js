@@ -9,7 +9,7 @@ import RainFall from "./components/RainFall";
 const INDIA_STATION_CONFIG = [
     {
         stationCode: "013-MDSIL",
-        // "cwc" -> cwcdata.ffwc.gov.bd (FFWC proxy of India CWC data)
+        // "cwc" -> http://35.244.6.103 (FFWC proxy of India CWC data)
         // "ffs" -> ffs.india-water.gov.in (India CWC FFS directly; may be blocked outside India)
         // "ffwc" (default) -> api.ffwc.gov.bd
         source: "ffs",

@@ -1,6 +1,6 @@
 // File: utils/getFfsStationData.js
 // Fetches observed water level (HHS) directly from the India CWC Flood Forecasting System (ffs.india-water.gov.in).
-// Response has the same shape as cwcdata.ffwc.gov.bd: [{ id: { dataTime, stationCode, datatypeCode }, dataValue }]
+// Response has the same shape as the CWC data API (http://35.244.6.103): [{ id: { dataTime, stationCode, datatypeCode }, dataValue }]
 // Request format matches utils/getStationData.js (no custom headers, "btn" date range) - FFS returns HTTP 500 otherwise.
 import { getFormattedDate } from "@/utils/healper";
 
