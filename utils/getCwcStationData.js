@@ -1,7 +1,12 @@
 // File: utils/getCwcStationData.js
 
+// cwcdata.ffwc.gov.bd no longer resolves in DNS, so the CWC data server is reached
+// by IP. It only serves plain HTTP, so it must be called from the server (an HTTPS
+// page in the browser would block it as mixed content). Override with CWC_BASE_URL.
+const CWC_BASE_URL = process.env.CWC_BASE_URL || 'http://35.244.6.103';
+
 export async function getCwcStationData(stationId = '022-LBDJPG') {
-    const baseUrl = 'https://cwcdata.ffwc.gov.bd/cwcdata/st_data.php';
+    const baseUrl = `${CWC_BASE_URL}/cwcdata/st_data.php`;
 
     const queryParams = new URLSearchParams({
         'st_id': stationId

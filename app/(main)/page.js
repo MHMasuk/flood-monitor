@@ -9,17 +9,6 @@ const REQUEST_TIMEOUT = 30 * 1000;
 
 const initialStation = {data: [], loading: true, error: null};
 
-// CWC data is fetched directly from the browser: cwcdata.ffwc.gov.bd sits behind
-// Cloudflare, which blocks requests from Vercel's servers (HTTP 403 challenge),
-// but allows browser requests and sends `Access-Control-Allow-Origin: *`.
-const CWC_URL = 'https://cwcdata.ffwc.gov.bd/cwcdata/st_data.php?st_id=';
-
-// Keep only water-level (HHS) readings, sorted by time ascending.
-const toHhsSeries = (data) =>
-    (Array.isArray(data) ? data : [])
-        .filter((entry) => entry?.id?.datatypeCode === 'HHS' && entry?.dataValue != null)
-        .sort((a, b) => a.id.dataTime.localeCompare(b.id.dataTime));
-
 // FFWC BD station series ({data: [{datetime, value}]}): values arrive as strings.
 const toFfwcBdSeries = (json) => {
     const data = Array.isArray(json?.data) ? json.data : [];
@@ -33,8 +22,10 @@ const toFfwcBdSeries = (json) => {
 // Each station is fetched independently so one failing/slow station
 // never blocks the others from rendering.
 const STATIONS = {
-    mikliGong: {url: `${CWC_URL}023-LBDJPG`, auth: false, transform: toHhsSeries},
-    domohoni: {url: `${CWC_URL}022-LBDJPG`, auth: false, transform: toHhsSeries},
+    // CWC data (Mekhliganj, Domohani) is proxied through our API routes: the CWC
+    // server is only reachable over plain HTTP by IP, which browsers block on HTTPS pages.
+    mikliGong: {url: '/api/cwc/mikligong', auth: false, unwrap: false},
+    domohoni: {url: '/api/cwc/domohoni', auth: false, unwrap: false},
     doania: {url: '/api/doani', auth: true},
     dalia: {url: '/api/ffwc-bd-station/80', auth: false, unwrap: false, transform: toFfwcBdSeries},
 };
